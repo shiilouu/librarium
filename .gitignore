@@ -1,0 +1,6 @@
+config/config.local.php
+.env
+.vercel
+.DS_Store
+.vscode/
+.idea/
