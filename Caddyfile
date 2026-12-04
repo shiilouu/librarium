@@ -1,0 +1,8 @@
+:{$PORT:80} {
+    root * /app/public
+    # these folders are only used by PHP, so nobody can open them in the browser
+    @private path /config/* /database/* /docs/* /includes/* /auth/* /Dockerfile /Caddyfile
+    respond @private 404
+    encode zstd gzip
+    php_server
+}
