@@ -87,7 +87,7 @@ CREATE TABLE stock_transactions (
     remarks           VARCHAR(255),
     transaction_date  TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
-[12/5/2026 11:34 PM] N: CREATE TABLE low_stock_alerts (
+CREATE TABLE low_stock_alerts (
     alert_id          SERIAL PRIMARY KEY,
     book_id           INT     NOT NULL REFERENCES books(book_id) ON DELETE CASCADE,
     quantity_at_alert INT     NOT NULL CHECK (quantity_at_alert >= 0),
