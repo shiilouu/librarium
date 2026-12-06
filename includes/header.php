@@ -50,6 +50,7 @@ $searchValue = $_GET['q'] ?? '';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo h($pageTitle ?? 'Librarium'); ?> | Librarium</title>
+    <link rel="icon" type="image/svg+xml" href="<?php echo BASE_URL; ?>/assets/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -77,8 +78,7 @@ $searchValue = $_GET['q'] ?? '';
 <header class="site-header">
     <div class="container header-main">
         <a href="<?php echo BASE_URL; ?>/index.php" class="logo">
-            <span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M8 7h7"/></svg></span>
-            Librarium
+            <img src="<?php echo BASE_URL; ?>/assets/images/logo-icon.svg" alt="" class="logo-icon" width="38" height="50">            Librarium
         </a>
 
         <a href="<?php echo BASE_URL; ?>/shop.php" class="btn btn-primary btn-categories">
