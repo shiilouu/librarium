@@ -5,11 +5,41 @@ require_once __DIR__ . '/config/db.php';
 $pageTitle = 'Find your next favorite book';
 $activeNav = 'home';
 
-// Books on the shelf (up to 13)
-$shelfBooks = $pdo->query(
-    'SELECT book_id, title, author, category_name, description, price, stock_label, cover_image
-     FROM v_book_catalog ORDER BY book_id LIMIT 13'
-)->fetchAll();
+// Books on the shelf, in this order (by ISBN). Edit this list to change the shelf.
+$shelfIsbns = [
+    '9780439023528', // The Hunger Games
+    '9780441172719', // Dune
+    '9780593135204', // Project Hail Mary
+    '9781335430991', // Before the Coffee Gets Cold
+    '9781649374042', // Fourth Wing
+    '9781534467637', // Better Than the Movies
+    '9781335534637', // Heated Rivalry
+    '9780062060624', // The Song of Achilles
+    '9780593441275', // Happy Place
+    '9780062662569', // The Poppy War
+    '9781524798628', // Daisy Jones & The Six
+    '9781538771570', // It's All in Your Head
+    '9780316310277', // The Cruel Prince
+    '9780735219090', // Where the Crawdads Sing
+    '9780374602604', // Beautiful World, Where Are You
+    '9781984822178', // Normal People
+    '9781982112820', // My Friends
+    '9780063204157', // Remarkably Bright Creatures
+    '9780593619919', // Check & Mate
+    '9781524798659', // Malibu Rising
+];
+$shelfCols = 'book_id, title, author, isbn, category_name, description, price, stock_label, cover_image';
+$placeholders = implode(',', array_fill(0, count($shelfIsbns), '?'));
+$shelfStmt = $pdo->prepare("SELECT $shelfCols FROM v_book_catalog WHERE isbn IN ($placeholders)");
+$shelfStmt->execute($shelfIsbns);
+$shelfBooks = $shelfStmt->fetchAll();
+$shelfOrder = array_flip($shelfIsbns);
+usort($shelfBooks, fn ($a, $b) => $shelfOrder[$a['isbn']] <=> $shelfOrder[$b['isbn']]);
+
+// If none of those books are in the database yet, show the first 13 books instead
+if (!$shelfBooks) {
+    $shelfBooks = $pdo->query("SELECT $shelfCols FROM v_book_catalog ORDER BY book_id LIMIT 13")->fetchAll();
+}
 
 // Categories with how many active books each has
 $categories = $pdo->query(
@@ -48,7 +78,12 @@ $spineColors = [['#F2B33D', '#1E1B1F'], ['#7A2E3A', '#fff'], ['#F7B9C4', '#1E1B1
                 ['#FFD54A', '#1E1B1F']];
 $spineWidths = [52, 60, 46, 66, 54, 48, 62, 56, 50, 58, 64, 52, 46];
 $spineHeights = [250, 290, 230, 300, 270, 240, 310, 260, 280, 235, 295, 265, 245];
-$openIndex = min(6, max(0, count($shelfBooks) - 1));
+// The book that starts open on the shelf (by ISBN). If it isn't on the shelf, the 7th book opens.
+$openIsbn = '9780062662569'; // The Poppy War
+$openIndex = array_search($openIsbn, array_column($shelfBooks, 'isbn'), true);
+if ($openIndex === false) {
+    $openIndex = min(6, max(0, count($shelfBooks) - 1));
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -71,22 +106,40 @@ require_once __DIR__ . '/includes/header.php';
                     <?php foreach ($shelfBooks as $i => $book):
                         [$bg, $fg] = $spineColors[$i % count($spineColors)];
                         $isOpen = $i === $openIndex;
+                        // Spine art: assets/images/spines/{isbn}.png, 600 px tall (width = the book's real thickness).
+                        // No file: colored spine.
+                        $spineFile = '/assets/images/spines/' . preg_replace('/\D/', '', (string) $book['isbn']) . '.png';
+                        $artSize = is_file(__DIR__ . $spineFile) ? @getimagesize(__DIR__ . $spineFile) : false;
+                        $hasArt = $artSize !== false && $artSize[1] > 0;
+                        $spineH = $spineHeights[$i % 13];
+                        $spineW = $hasArt ? (int) round($spineH * $artSize[0] / $artSize[1]) : $spineWidths[$i % 13];
+                        $spineStyle = "width: {$spineW}px; height: {$spineH}px";
+                        if ($hasArt) {
+                            $spineStyle .= "; --spine-img: url('" . BASE_URL . $spineFile . "')";
+                        }
+                        $cover = trim((string) ($book['cover_image'] ?? ''));
                         $initials = implode('', array_map(fn ($p) => mb_substr($p, 0, 1), explode(' ', $book['author'])));
                     ?>
                     <div class="shelf-book<?php echo $isOpen ? ' is-open' : ''; ?>" style="--spine-bg: <?php echo $bg; ?>; --spine-fg: <?php echo $fg; ?>">
-                        <button type="button" class="spine" data-open-book
-                                style="width: <?php echo $spineWidths[$i % 13]; ?>px; height: <?php echo $spineHeights[$i % 13]; ?>px"
+                        <button type="button" class="spine<?php echo $hasArt ? ' has-art' : ''; ?>" data-open-book
+                                style="<?php echo h($spineStyle); ?>"
                                 aria-expanded="<?php echo $isOpen ? 'true' : 'false'; ?>"
                                 aria-label="Open <?php echo h($book['title']); ?>">
                             <span class="spine-title"><?php echo h($book['title']); ?></span>
                             <span class="spine-initials"><?php echo h(mb_substr($initials, 0, 3)); ?></span>
                         </button>
                         <div class="book-open">
+                            <?php if ($cover !== ''): ?>
+                            <div class="book-open-cover has-cover">
+                                <img src="<?php echo h($cover); ?>" alt="Cover of <?php echo h($book['title']); ?>" loading="lazy">
+                            </div>
+                            <?php else: ?>
                             <div class="book-open-cover">
                                 <span class="book-open-cat"><?php echo h($book['category_name']); ?></span>
                                 <span class="book-open-title"><?php echo h($book['title']); ?></span>
                                 <span class="book-open-author"><?php echo h($book['author']); ?></span>
                             </div>
+                            <?php endif; ?>
                             <div class="book-open-page">
                                 <span class="muted small"><?php echo h($book['author']); ?></span>
                                 <strong class="book-open-name"><?php echo h($book['title']); ?></strong>
