@@ -24,8 +24,8 @@ unset($_SESSION['success_msg'], $_SESSION['error_msg']);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/auth.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/auth.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/auth.css'); ?>">
 </head>
 <body class="auth-page">
 <div class="auth-bg" style="background-image: url('<?php echo BASE_URL; ?>/assets/images/auth-art.png');" aria-hidden="true"></div>

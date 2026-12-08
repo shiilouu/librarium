@@ -7,15 +7,18 @@ if (!function_exists('h')) {
     }
 }
 
-// Shows a book cover: the uploaded image, or a designed placeholder (color, title, author) when there is none.
+require_once __DIR__ . '/covers.php';
+
+// Shows a book cover: the uploaded image, the repo cover file, or a designed placeholder (color, title, author).
 if (!function_exists('bookCover')) {
     function bookCover(array $book, string $extraClass = ''): string
     {
         $colors = ['#2F4858', '#B5562F', '#1F5F5B', '#7A2E3A', '#3D3B8E', '#234E70', '#2E5E3E',
                    '#8A4F7D', '#5B3A29', '#26292E', '#9C3D2E', '#3E5C76', '#4A2F5C', '#2D6A4F'];
         $class = trim('book-cover ' . $extraClass);
-        if (!empty($book['cover_image'])) {
-            return '<span class="' . $class . ' has-image"><img src="' . h($book['cover_image'])
+        $coverSrc = coverUrl($book);
+        if ($coverSrc !== '') {
+            return '<span class="' . $class . ' has-image"><img src="' . h($coverSrc)
                 . '" alt="Cover of ' . h($book['title']) . '" loading="lazy"></span>';
         }
         $color = $colors[((int) $book['book_id']) % count($colors)];
@@ -54,9 +57,9 @@ $searchValue = $_GET['q'] ?? '';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
     <?php if (!empty($pageCss)): ?>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/<?php echo h($pageCss); ?>">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/<?php echo h($pageCss); ?>?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/' . basename($pageCss)); ?>">
     <?php endif; ?>
 </head>
 <body>

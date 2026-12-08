@@ -95,18 +95,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .book-open { display: none; height: 320px; filter: drop-shadow(0 22px 30px rgba(60, 20, 10, .22)); }
 .shelf-book.is-open .spine { display: none; }
 .shelf-book.is-open .book-open { display: flex; animation: book-pop .4s ease-out; }
-.book-open-cover { width: 180px; background: var(--spine-bg); color: var(--spine-fg); border-radius: 6px 0 0 0; padding: 24px 18px;
+.book-open-cover { width: 213px; background: var(--spine-bg); color: var(--spine-fg); border-radius: 6px 0 0 0; padding: 24px 18px;
                    display: flex; flex-direction: column; justify-content: space-between; }
 .book-open-cat { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: .85; }
 .book-open-title { font-size: 24px; font-weight: 800; line-height: 1.05; }
 .book-open-author { font-size: 13px; opacity: .9; }
-.book-open-page { width: 230px; background: #FFFDF9; border-radius: 0 6px 0 0; border-left: 2px solid #EFE6E0; padding: 22px 20px;
+.book-open-page { width: 197px; background: #FFFDF9; border-radius: 0 6px 0 0; border-left: 2px solid #EFE6E0; padding: 22px 18px;
                   display: flex; flex-direction: column; gap: 8px; text-align: left; transform-origin: left center; }
 .shelf-book.is-open .book-open-page { animation: page-turn .7s cubic-bezier(.2,.7,.2,1); }
 .book-open-name { font-size: 18px; line-height: 1.2; }
 .book-open-desc { flex: 1; font-size: 14px; line-height: 1.55; color: var(--text); overflow: hidden; }
 .book-open-actions { display: flex; gap: 8px; align-items: center; }
-.book-open-actions .btn { flex: 1; }
+.book-open-actions .btn { flex: 1; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
 @keyframes book-pop { from { transform: translateY(-30px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes page-turn { from { transform: perspective(1400px) rotateY(-120deg); } to { transform: perspective(1400px) rotateY(0); } }
 @media (prefers-reduced-motion: reduce) {
@@ -128,6 +128,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .category-icon { width: 76px; height: 76px; border-radius: 999px; background: var(--coral-soft); display: grid; place-items: center; }
 .category-icon span { width: 30px; height: 42px; border-radius: 3px 6px 6px 3px; background: var(--coral); box-shadow: 4px 4px 0 rgba(0,0,0,.08); }
 .category-name { font-weight: 700; font-size: 15px; }
+.category-icon.has-cover img { width: 46px; height: 69px; object-fit: cover; border-radius: 2px 5px 5px 2px;
+                               box-shadow: 4px 6px 12px rgba(40, 20, 10, .22); transform: rotate(-7deg);
+                               transition: transform .3s cubic-bezier(.2,.8,.2,1.2); }
+.category-card:hover .category-icon.has-cover img { transform: rotate(0) translateY(-4px) scale(1.06); }
 
 /* Book cards and covers */
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 28px 22px; }
@@ -167,6 +171,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .promo-purple:hover { color: #fff; }
 .promo-yellow { background: #F2B33D; color: var(--ink); }
 .promo-yellow:hover { color: var(--ink); }
+/* Promo banners with a photo: the banner color fades over the left side so the text stays readable */
+.promo-purple.has-photo { background: linear-gradient(90deg, #4B3FA8 0%, #4B3FA8 38%, rgba(75, 63, 168, .55) 62%, rgba(75, 63, 168, 0) 85%),
+                                      url('../images/promo/filipino-literature.jpg') right center / cover no-repeat, #4B3FA8; }
+.promo-yellow.has-photo { background: linear-gradient(90deg, #F2B33D 0%, #F2B33D 38%, rgba(242, 179, 61, .55) 62%, rgba(242, 179, 61, 0) 85%),
+                                      url('../images/promo/technology-coding.jpg') right center / cover no-repeat, #F2B33D; }
 
 /* Page band and breadcrumb */
 .page-band { background: var(--coral-soft); padding: 36px 0; }
@@ -241,6 +250,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
     .book-grid, .book-grid-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
     .shop-sidebar { max-width: none; }
     .promo { padding: 28px; }
+    .promo-purple.has-photo { background: linear-gradient(90deg, #4B3FA8 0%, #4B3FA8 50%, rgba(75, 63, 168, .6) 75%, rgba(75, 63, 168, .15) 100%),
+                                          url('../images/promo/filipino-literature.jpg') right center / cover no-repeat, #4B3FA8; }
+    .promo-yellow.has-photo { background: linear-gradient(90deg, #F2B33D 0%, #F2B33D 50%, rgba(242, 179, 61, .6) 75%, rgba(242, 179, 61, .15) 100%),
+                                          url('../images/promo/technology-coding.jpg') right center / cover no-repeat, #F2B33D; }
     .promo-title { font-size: 26px; }
     .book-detail { gap: 28px; }
     .book-detail-art { padding: 28px; }
