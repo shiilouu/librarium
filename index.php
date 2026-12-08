@@ -117,7 +117,7 @@ require_once __DIR__ . '/includes/header.php';
                         if ($hasArt) {
                             $spineStyle .= "; --spine-img: url('" . BASE_URL . $spineFile . "')";
                         }
-                        $cover = trim((string) ($book['cover_image'] ?? ''));
+                        $cover = coverUrl($book);
                         $initials = implode('', array_map(fn ($p) => mb_substr($p, 0, 1), explode(' ', $book['author'])));
                     ?>
                     <div class="shelf-book<?php echo $isOpen ? ' is-open' : ''; ?>" style="--spine-bg: <?php echo $bg; ?>; --spine-fg: <?php echo $fg; ?>">
@@ -163,9 +163,25 @@ require_once __DIR__ . '/includes/header.php';
 
     <section class="container section">
         <div class="category-grid">
+            <?php
+            // Cover shown on each category card (by ISBN). A category not listed here keeps the plain book icon.
+            $categoryCovers = [
+                'Fiction'                  => '9781534467637', // Better Than the Movies
+                'Fantasy & Sci-Fi'         => '9781649374042', // Fourth Wing
+                'Non-Fiction'              => '9780399590504', // Educated
+                'Self-Help & Productivity' => '9780735211292', // Atomic Habits
+                'Technology & Coding'      => '9781492040347', // Database Internals
+                'Filipino Literature'      => '9789712722949', // Smaller and Smaller Circles
+            ];
+            ?>
             <?php foreach ($categories as $cat): ?>
+            <?php $catCover = isset($categoryCovers[$cat['category_name']]) ? coverUrl(['isbn' => $categoryCovers[$cat['category_name']]]) : ''; ?>
             <a href="<?php echo BASE_URL; ?>/shop.php?category_id=<?php echo (int) $cat['category_id']; ?>" class="category-card">
+                <?php if ($catCover !== ''): ?>
+                <span class="category-icon has-cover"><img src="<?php echo h($catCover); ?>" alt="" loading="lazy"></span>
+                <?php else: ?>
                 <span class="category-icon"><span></span></span>
+                <?php endif; ?>
                 <span class="category-name"><?php echo h($cat['category_name']); ?></span>
                 <span class="muted small"><?php echo (int) $cat['book_count']; ?> books</span>
             </a>
@@ -187,12 +203,12 @@ require_once __DIR__ . '/includes/header.php';
     </section>
 
     <section class="container section promo-grid">
-        <a href="<?php echo BASE_URL; ?>/shop.php<?php echo $filipinoId ? '?category_id=' . (int) $filipinoId : ''; ?>" class="promo promo-purple">
+        <a href="<?php echo BASE_URL; ?>/shop.php<?php echo $filipinoId ? '?category_id=' . (int) $filipinoId : ''; ?>" class="promo promo-purple has-photo">
             <span class="eyebrow">Filipino Literature</span>
             <span class="promo-title">Read the stories that shaped us</span>
             <span class="promo-link">Browse local works</span>
         </a>
-        <a href="<?php echo BASE_URL; ?>/shop.php<?php echo $techId ? '?category_id=' . (int) $techId : ''; ?>" class="promo promo-yellow">
+        <a href="<?php echo BASE_URL; ?>/shop.php<?php echo $techId ? '?category_id=' . (int) $techId : ''; ?>" class="promo promo-yellow has-photo">
             <span class="eyebrow">Technology &amp; Coding</span>
             <span class="promo-title">Level up your next project</span>
             <span class="promo-link">See coding books</span>
