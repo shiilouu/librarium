@@ -636,3 +636,60 @@
         text-overflow: ellipsis;
     }
 }
+
+/* --------------------------------------------------------------------------
+   Catalog pages (Categories, Books, Inventory) - Step 7
+   -------------------------------------------------------------------------- */
+.inline-form { display: inline; }
+
+.admin-table .cell-actions { white-space: nowrap; }
+
+.admin-table .cell-sub {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* Small cover in the Books table, bigger one in the edit form */
+.cover-thumb {
+    display: block;
+    width: 36px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--gray-bg);
+}
+
+.cover-thumb-empty { background: var(--gray-bg); }
+
+.cover-current {
+    display: block;
+    width: 80px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+}
+
+/* "Show in shop" checkbox row */
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.check-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--coral);
+}
+
+/* Inventory: low and out-of-stock rows stand out */
+.admin-table tbody tr.row-low,
+.admin-table tbody tr.row-low:hover { background: #FFF9E6; }
+
+.admin-table tbody tr.row-out,
+.admin-table tbody tr.row-out:hover { background: #FEF1EF; }
