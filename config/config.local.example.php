@@ -10,4 +10,8 @@ return [
     'pass'     => 'your-database-password',
     'sslmode'  => 'require',
     'base_url' => '/librarium',
+    // Book cover upload (Supabase > bookshop-dev > Project Settings > API). Ask Shelo for the values.
+    // The bucket book-covers must exist in dev and be Public. Never commit the secret key.
+    'supabase_url'        => 'https://your-project-ref.supabase.co',
+    'supabase_secret_key' => 'your-supabase-secret-key',
 ];
