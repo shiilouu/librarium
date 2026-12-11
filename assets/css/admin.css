@@ -693,3 +693,79 @@
 
 .admin-table tbody tr.row-out,
 .admin-table tbody tr.row-out:hover { background: #FEF1EF; }
+
+/* --------------------------------------------------------------------------
+   Orders, Dashboard, Low-Stock Alerts - Step 10
+   -------------------------------------------------------------------------- */
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.panel-head .panel-title { margin: 0; }
+
+.link-more {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--coral);
+    text-decoration: none;
+}
+
+.link-more:hover { text-decoration: underline; }
+
+/* Two panels side by side on the dashboard */
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+/* Small bar for the 7-day sales */
+.bar-cell { width: 28%; }
+
+.bar-track {
+    height: 8px;
+    min-width: 60px;
+    border-radius: 999px;
+    background: var(--gray-bg);
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--coral);
+}
+
+/* Label and value pairs in the order view */
+.detail-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.detail-list dt {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.detail-list dd {
+    margin: 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.admin-table tfoot td {
+    padding: 12px 10px;
+    font-weight: 800;
+    border-top: 1px solid var(--line-strong);
+}
+
+@media (max-width: 1024px) {
+    .dash-grid { grid-template-columns: 1fr; }
+}

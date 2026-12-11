@@ -25,6 +25,20 @@ if (!function_exists('h')) {
 $pageTitle   = isset($pageTitle) && $pageTitle !== '' ? $pageTitle : 'Admin';
 $activeAdmin = isset($activeAdmin) ? $activeAdmin : '';
 
+// Sidebar badge counts on every admin page (a page may set them first).
+if (isset($pdo) && (!isset($pendingOrders) || !isset($unreadAlerts))) {
+    try {
+        if (!isset($pendingOrders)) {
+            $pendingOrders = (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'pending'")->fetchColumn();
+        }
+        if (!isset($unreadAlerts)) {
+            $unreadAlerts = (int) $pdo->query('SELECT COUNT(*) FROM low_stock_alerts WHERE is_read = FALSE')->fetchColumn();
+        }
+    } catch (PDOException $e) {
+        // Badges are optional; the page still loads without them.
+    }
+}
+
 // Admin name with a circle initial. Falls back to "Admin" when empty.
 $adminName = trim((string) ($_SESSION['full_name'] ?? ''));
 if ($adminName === '') {
