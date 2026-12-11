@@ -44,3 +44,16 @@ function dbErrorMessage(PDOException $e): string
     error_log($e->getMessage());
     return 'Something went wrong. Please try again.';
 }
+
+// Shows a database time in Philippine time, e.g. "Dec 11, 2026 9:30 AM".
+function formatManilaDate($value): string
+{
+    if ($value === null || $value === '') {
+        return '';
+    }
+    try {
+        return (new DateTime((string) $value))->setTimezone(new DateTimeZone('Asia/Manila'))->format('M j, Y g:i A');
+    } catch (Exception $e) {
+        return (string) $value;
+    }
+}

@@ -70,3 +70,8 @@ require_once __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </div>
         </article>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+</main>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

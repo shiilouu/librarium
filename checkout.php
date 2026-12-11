@@ -79,3 +79,37 @@ require_once __DIR__ . '/includes/header.php';
                         <span><strong>Cash on delivery</strong><small>Pay the rider when your books arrive.</small></span>
                     </label>
                     <label class="pay-option">
+                        <input type="radio" name="payment_method" value="pickup">
+                        <span><strong>Store pickup</strong><small>Pay when you pick up your books at the store.</small></span>
+                    </label>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary btn-block">Place order</button>
+                <a href="<?php echo BASE_URL; ?>/cart.php" class="btn btn-light btn-block">Back to cart</a>
+            </form>
+        </section>
+
+        <aside class="summary-card" aria-label="Order summary">
+            <h2>Your order</h2>
+            <ul class="summary-items">
+                <?php foreach ($cartItems as $item):
+                    $qty = (int) $item['cart_quantity'];
+                ?>
+                <li>
+                    <?php echo bookCover($item, 'cart-thumb-sm'); ?>
+                    <span class="summary-item-text">
+                        <strong><?php echo h($item['title']); ?></strong>
+                        <small><?php echo $qty; ?> × ₱<?php echo number_format((float) $item['price'], 2); ?></small>
+                    </span>
+                    <span class="summary-item-total">₱<?php echo number_format((float) $item['price'] * $qty, 2); ?></span>
+                </li>
+                <?php endforeach; ?>
+            </ul>
+            <dl class="summary-rows">
+                <div><dt>Subtotal</dt><dd>₱<?php echo number_format($subtotal, 2); ?></dd></div>
+                <div class="summary-total"><dt>Total</dt><dd>₱<?php echo number_format($subtotal, 2); ?></dd></div>
+            </dl>
+        </aside>
+    </div>
+</main>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

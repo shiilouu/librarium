@@ -76,3 +76,49 @@ require_once __DIR__ . '/includes/header.php';
                 <form class="cart-qty" action="<?php echo BASE_URL; ?>/cart-action.php" method="post">
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="cart_item_id" value="<?php echo (int) $item['cart_item_id']; ?>">
+                    <button type="submit" name="quantity" value="<?php echo $qty - 1; ?>"
+                            aria-label="One less" <?php echo $qty <= 1 ? 'disabled' : ''; ?>>−</button>
+                    <span class="cart-qty-value" aria-label="Quantity"><?php echo $qty; ?></span>
+                    <button type="submit" name="quantity" value="<?php echo $qty + 1; ?>"
+                            aria-label="One more" <?php echo $qty >= $stock ? 'disabled' : ''; ?>>+</button>
+                </form>
+
+                <form action="<?php echo BASE_URL; ?>/cart-action.php" method="post">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="cart_item_id" value="<?php echo (int) $item['cart_item_id']; ?>">
+                    <button type="submit" class="link-button">Remove</button>
+                </form>
+
+                <span class="cart-item-total">₱<?php echo number_format($lineTotal, 2); ?></span>
+            </article>
+            <?php endforeach; ?>
+        </section>
+
+        <aside class="summary-card" aria-label="Order summary">
+            <h2>Order summary</h2>
+            <dl class="summary-rows">
+                <div><dt>Books</dt><dd><?php echo $totalCopies; ?></dd></div>
+                <div><dt>Subtotal</dt><dd>₱<?php echo number_format($subtotal, 2); ?></dd></div>
+                <div class="summary-total"><dt>Total</dt><dd>₱<?php echo number_format($subtotal, 2); ?></dd></div>
+            </dl>
+            <p class="muted small">Pay with cash on delivery or when you pick up at the store.</p>
+            <?php
+            $overStock = false;
+            foreach ($cartItems as $item) {
+                if ((int) $item['cart_quantity'] > (int) $item['stock']) {
+                    $overStock = true;
+                }
+            }
+            ?>
+            <?php if ($overStock): ?>
+                <span class="btn btn-primary btn-block is-disabled" aria-disabled="true">Checkout</span>
+                <p class="cart-item-warn">Lower the quantities marked above to continue.</p>
+            <?php else: ?>
+                <a href="<?php echo BASE_URL; ?>/checkout.php" class="btn btn-primary btn-block">Checkout</a>
+            <?php endif; ?>
+            <a href="<?php echo BASE_URL; ?>/shop.php" class="btn btn-light btn-block">Continue shopping</a>
+        </aside>
+    </div>
+<?php endif; ?>
+</main>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

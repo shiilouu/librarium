@@ -75,3 +75,57 @@ try {
         }
     } elseif ($action === 'update') {
         // Change the quantity of one cart item (must be at least 1 and within the stock)
+        $itemId = filter_var($_POST['cart_item_id'] ?? '', FILTER_VALIDATE_INT);
+        $quantity = filter_var($_POST['quantity'] ?? '', FILTER_VALIDATE_INT);
+
+        if (!$itemId || $quantity === false || $quantity === null) {
+            $error = 'Please choose a valid quantity.';
+        } else {
+            $stmt = $pdo->prepare(
+                'SELECT ci.cart_item_id, b.title, b.quantity AS stock
+                 FROM cart_items ci
+                 JOIN v_book_catalog b ON b.book_id = ci.book_id
+                 WHERE ci.cart_item_id = ? AND ci.user_id = ?'
+            );
+            $stmt->execute([$itemId, $userId]);
+            $row = $stmt->fetch();
+
+            if (!$row) {
+                $error = 'That book is no longer in your cart.';
+            } elseif ($quantity < 1) {
+                $pdo->prepare('DELETE FROM cart_items WHERE cart_item_id = ? AND user_id = ?')->execute([$itemId, $userId]);
+                $success = '"' . $row['title'] . '" was removed from your cart.';
+            } elseif ($quantity > (int) $row['stock']) {
+                $error = 'Only ' . (int) $row['stock'] . ' copies of "' . $row['title'] . '" are in stock.';
+            } else {
+                $pdo->prepare('UPDATE cart_items SET quantity = ? WHERE cart_item_id = ? AND user_id = ?')
+                    ->execute([$quantity, $itemId, $userId]);
+                $success = 'Updated "' . $row['title'] . '" to ' . $quantity . ($quantity === 1 ? ' copy.' : ' copies.');
+            }
+        }
+    } elseif ($action === 'remove') {
+        // Remove one item (only from this customer's cart)
+        $itemId = filter_var($_POST['cart_item_id'] ?? '', FILTER_VALIDATE_INT);
+        $stmt = $pdo->prepare(
+            'DELETE FROM cart_items WHERE cart_item_id = ? AND user_id = ?'
+        );
+        $stmt->execute([$itemId ?: 0, $userId]);
+        if ($stmt->rowCount() > 0) {
+            $success = 'The book was removed from your cart.';
+        } else {
+            $error = 'That book is no longer in your cart.';
+        }
+    } else {
+        $error = 'Unknown cart action.';
+    }
+} catch (PDOException $e) {
+    $error = dbErrorMessage($e);
+}
+
+if ($error !== '') {
+    $_SESSION['error_msg'] = $error;
+} else {
+    $_SESSION['success_msg'] = $success;
+}
+header('Location: ' . $backUrl);
+exit;
